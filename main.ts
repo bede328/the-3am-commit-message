@@ -18,6 +18,11 @@ mkdirSync("/output", { recursive: true });
 writeFileSync("/output/entry.txt", LINE, "utf8");
 
 // Read it back: a silent short write must fail loudly instead of passing.
-if (readFileSync("/output/entry.txt", "utf8") !== LINE) {
+const written = readFileSync("/output/entry.txt");
+if (
+  written.length !== Buffer.byteLength(LINE, "utf8") ||
+  written.includes(0x0a) ||
+  written.toString("utf8") !== LINE
+) {
   throw new Error("entry.txt does not match the commit message");
 }
